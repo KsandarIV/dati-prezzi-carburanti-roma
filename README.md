@@ -1,6 +1,6 @@
-# Prezzi dei carburanti a Roma: snapshot giornalieri
+# Prezzi dei carburanti a Roma: snapshot
 
-Un file al giorno con i prezzi dei carburanti di tutti gli impianti del comune di Roma (codice ISTAT 058091), raccolti automaticamente con GitHub Actions.
+I prezzi dei carburanti di tutti gli impianti del comune di Roma (codice ISTAT 058091), salvati più volte al giorno in modo automatico con GitHub Actions.
 
 Questo repository contiene solo i **dati**. L'analisi che li usa è in [analisi-prezzi-carburanti-roma](https://github.com/KsandarIV/analisi-prezzi-carburanti-roma).
 
@@ -13,15 +13,13 @@ Questo repository contiene solo i **dati**. L'analisi che li usa è in [analisi-
 ## Cosa c'è
 
 ```
-2026/11/2026-11-24/058091.json
-2026/11/2026-11-25/058091.json
-...
-2026/12/2026-12-02/058091.json
+2026/12/2026-12-02/058091_0931Z.json
+2026/12/2026-12-02/058091_1431Z.json
 ```
 
-Una cartella per anno, una per mese e una per giorno (con il codice ISTAT del comune nel nome del file).
+Una cartella per anno, una per mese e una per giorno. La fonte rigenera il file più volte al giorno e noi le salviamo tutte: ogni file è una versione, con l'ora di generazione in UTC nel nome (`0931Z` sono le 09:31 UTC, cioè le 10:31 in Italia). Se ti serve una sola versione al giorno, prendi l'ultima.
 
-La cartella del giorno ha la **data di generazione** del file (il campo `_generated_at`), non quella del download.
+Il giorno è quello in cui il file è stato generato (il campo `_generated_at`), non quello del download.
 
 Ogni file ha questi campi:
 
@@ -46,18 +44,11 @@ Ogni impianto in `punti` ha: `id`, `name`, `brand` (bandiera), `tipo` (Stradale 
 | prima del 2026-11-12 e dal 2026-11-13 al 2026-11-23 | non raccolti |
 | 2026-12-01 | non scaricato in tempo e perso: la fonte tiene solo l'ultimo file |
 
-Il file del 2026-11-12 viene dal progetto di analisi: è la versione delle 09:31 UTC, in un'altra impaginazione (indentata). Dal 2026-11-24 lo scarico è automatico, e i giorni dal 2026-11-24 al 2026-11-30 sono la versione delle 14:30 UTC circa.
+Fino al 30 novembre c'è una sola versione al giorno, quella delle 14:30 UTC circa, perché allora scaricavamo una volta sola, la sera. Il file del 12 novembre, delle 09:31 UTC, viene dal progetto di analisi e ha una formattazione diversa (indentata). Dal 2 dicembre salviamo tutte le versioni.
 
 ## Come vengono raccolti
 
-Il flusso di lavoro [`scarica.yml`](.github/workflows/scarica.yml) parte cinque volte al giorno (10:17, 12:17, 15:17, 17:17 e 21:17 UTC) ed esegue [`scarica_snapshot.py`](scarica_snapshot.py), che:
-
-1. scarica il file, riprovando se la fonte non risponde;
-2. controlla che sia un JSON con degli impianti;
-3. legge l'istante di generazione e il giorno a cui appartiene;
-4. salva il file se il giorno è nuovo, oppure lo sostituisce se quello scaricato è stato generato dopo quello già presente; altrimenti non fa niente. Se ha cambiato qualcosa, il flusso fa il commit `Snapshot AAAA-MM-GG`.
-
-Parte più volte al giorno, dopo ognuna delle due pubblicazioni: le esecuzioni che non trovano niente di nuovo non fanno niente. Si può lanciare anche a mano dalla scheda *Actions*.
+Il flusso di lavoro [`scarica.yml`](.github/workflows/scarica.yml) parte ogni ora ed esegue [`scarica_snapshot.py`](scarica_snapshot.py). Lo script scarica il file dalla fonte (riprovando se non risponde), controlla che contenga degli impianti, legge l'ora di generazione e lo salva se quella versione non c'è già. Quando salva qualcosa, il flusso fa un commit `Snapshot AAAA-MM-GG HH:MM UTC`. Si può lanciare anche a mano dalla scheda *Actions*.
 
 Per raccogliere i dati in locale basta lanciare lo script:
 
@@ -77,8 +68,13 @@ git clone --depth 1 https://github.com/KsandarIV/dati-prezzi-carburanti-roma.git
 
 ```python
 import json
+from pathlib import Path
+
 import pandas as pd
 
-with open("2026/12/2026-12-02/058091.json", encoding="utf-8") as file:
+day = Path("2026/12/2026-12-02")
+latest = sorted(day.glob("058091_*.json"))[-1]  # l'ultima versione del giorno
+
+with open(latest, encoding="utf-8") as file:
     stations = pd.json_normalize(json.load(file)["punti"])
 ```
