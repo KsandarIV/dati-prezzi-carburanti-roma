@@ -1,0 +1,40 @@
+name: Scarica snapshot
+
+# Il sito della fonte sostituisce il file due volte al giorno (finora alle 09:31 e alle 14:31 UTC circa):
+# lo script gira più volte al giorno, salva il giorno nuovo o sostituisce la versione più vecchia dello stesso
+# giorno, e se non trova niente di nuovo non fa niente.
+on:
+  schedule:
+    - cron: "17 10,12,15,17,21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scarica
+  cancel-in-progress: false
+
+jobs:
+  scarica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scarica lo snapshot
+        run: python3 scarica_snapshot.py --attempts 3 --pause 60
+
+      - name: Salva il giorno nuovo o aggiornato, se c'è
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Niente di nuovo"
+          else
+            path=$(git diff --cached --name-only | head -1)
+            day=$(basename "$(dirname "$path")")
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Snapshot $day"
+            git push
+          fi
