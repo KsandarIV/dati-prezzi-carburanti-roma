@@ -2,13 +2,13 @@
 
 Un file al giorno con i prezzi dei carburanti di tutti gli impianti del comune di Roma (codice ISTAT 058091), raccolti automaticamente con GitHub Actions.
 
-Questo repository contiene solo i **dati**. L'analisi che li usa è in [analisi-prezzi-carburanti-roma](https://github.com/KsandarIV/analisi-prezzi-carburanti-roma). Gli altri progetti sono nel [portfolio](https://ksandariv.github.io).
+Questo repository contiene solo i **dati**. L'analisi che li usa è in [analisi-prezzi-carburanti-roma](https://github.com/KsandarIV/analisi-prezzi-carburanti-roma).
 
 ## Fonte e licenza
 
 - **Fonte:** [MIMIT, Osservatorio Prezzi Carburanti](https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti), nella versione per comune pubblicata da `cruscotto-italia.dati.gov.it`.
 - **Licenza dei dati:** [IODL 2.0](https://www.dati.gov.it/iodl/2.0/) (Italian Open Data License), che permette di riusare e ridistribuire i dati citando la fonte. Chi li riusa deve citare: *MIMIT, Osservatorio Prezzi Carburanti*.
-- I file sono copiati **senza modifiche**, byte per byte, come li pubblica la fonte.
+- I file sono copiati **senza modifiche**, come li pubblica la fonte.
 
 ## Cosa c'è
 
@@ -19,9 +19,9 @@ Questo repository contiene solo i **dati**. L'analisi che li usa è in [analisi-
 2026/12/2026-12-02/058091.json
 ```
 
-Una cartella per anno, una per mese e una per giorno (con il codice ISTAT del comune nel nome del file). Le cartelle di anno e mese servono a tenere poche voci per cartella: GitHub nella pagina web ne mostra al massimo 1.000.
+Una cartella per anno, una per mese e una per giorno (con il codice ISTAT del comune nel nome del file).
 
-La cartella del giorno ha la **data di generazione** del file (il campo `_generated_at`), non quella del download. Il sito della fonte tiene solo l'ultimo file e lo sostituisce **due volte al giorno**, finora alle 09:31 e alle 14:31 UTC circa. Di ogni giorno teniamo **l'ultima versione**, quella di fine giornata: un file salvato al mattino viene sostituito da quello del pomeriggio, e la cronologia dei commit conserva anche la versione precedente.
+La cartella del giorno ha la **data di generazione** del file (il campo `_generated_at`), non quella del download.
 
 Ogni file ha questi campi:
 
@@ -37,7 +37,6 @@ Ogni impianto in `punti` ha: `id`, `name`, `brand` (bandiera), `tipo` (Stradale 
 ## Da sapere prima di usarli
 
 - `ultimo_aggiornamento` è la **data dell'ultima comunicazione** dell'impianto, non dell'ultimo cambio di prezzo: ogni giorno molti impianti aggiornano la data senza cambiare i prezzi.
-- Circa il 13% degli impianti non ha né data né prezzi. Sembra che la fonte tolga i prezzi agli impianti non aggiornati da circa 60 giorni (osservazione, non dichiarata dalla fonte).
 - I prezzi possono contenere errori di inserimento (per esempio un prezzo di 0,10 €), che la fonte non corregge. Nel progetto di analisi si trovano le regole per segnalarli.
 
 ## Giorni mancanti
