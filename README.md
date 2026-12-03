@@ -13,11 +13,11 @@ Questo repository contiene solo i **dati**. L'analisi che li usa è in [analisi-
 ## Cosa c'è
 
 ```
-2026/12/2026-12-02/058091_0931Z.json
-2026/12/2026-12-02/058091_1431Z.json
+2026/2026-12/2026-12-02/058091_2026-12-02_0931Z_v1.json
+2026/2026-12/2026-12-02/058091_2026-12-02_1431Z_v2.json
 ```
 
-Una cartella per anno, una per mese e una per giorno. La fonte rigenera il file più volte al giorno e noi le salviamo tutte: ogni file è una versione, con l'ora di generazione in UTC nel nome (`0931Z` sono le 09:31 UTC, cioè le 10:31 in Italia). Se ti serve una sola versione al giorno, prendi l'ultima.
+Una cartella per anno, una per mese e una per giorno, tutte con il nome completo (`2026`, `2026-12`, `2026-12-02`): in ordine alfabetico i file si ordinano per mese, poi per giorno e per ora. La fonte rigenera il file più volte al giorno e noi le salviamo tutte: ogni file è una versione, con nel nome l'ora di generazione in UTC (`0931Z` sono le 09:31 UTC, cioè le 10:31 in Italia) e il numero della versione nel giorno (`v1`, `v2`...). Se ti serve una sola versione al giorno, prendi l'ultima.
 
 Il giorno è quello in cui il file è stato generato (il campo `_generated_at`), non quello del download.
 
@@ -48,7 +48,7 @@ Fino al 30 novembre c'è una sola versione al giorno, quella delle 14:30 UTC cir
 
 ## Come vengono raccolti
 
-Il flusso di lavoro [`scarica.yml`](.github/workflows/scarica.yml) parte ogni ora ed esegue [`scarica_snapshot.py`](scarica_snapshot.py). Lo script scarica il file dalla fonte (riprovando se non risponde), controlla che contenga degli impianti, legge l'ora di generazione e lo salva se quella versione non c'è già. Quando salva qualcosa, il flusso fa un commit `Snapshot AAAA-MM-GG HH:MM UTC`. Si può lanciare anche a mano dalla scheda *Actions*.
+Il flusso di lavoro [`scarica.yml`](.github/workflows/scarica.yml) parte ogni ora ed esegue [`scarica_snapshot.py`](scarica_snapshot.py). Lo script scarica il file dalla fonte (riprovando se non risponde), controlla che contenga degli impianti, legge l'ora di generazione e lo salva se quella versione non c'è già. Quando salva qualcosa, il flusso fa un commit `Snapshot AAAA-MM-GG HH:MM UTC (vN)`. Si può lanciare anche a mano dalla scheda *Actions*.
 
 Per raccogliere i dati in locale basta lanciare lo script:
 
@@ -72,7 +72,7 @@ from pathlib import Path
 
 import pandas as pd
 
-day = Path("2026/12/2026-12-02")
+day = Path("2026/2026-12/2026-12-02")
 latest = sorted(day.glob("058091_*.json"))[-1]  # l'ultima versione del giorno
 
 with open(latest, encoding="utf-8") as file:

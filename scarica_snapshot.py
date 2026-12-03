@@ -11,10 +11,12 @@ Come funziona:
 3. legge da `_generated_at` il giorno in cui il file è stato generato: la cartella ha quel
    giorno e non quello del download, così lo script si può lanciare a qualsiasi ora;
 4. salva il file così come è arrivato (stessi byte della fonte, senza rielaborarlo) in
-   `AAAA/MM/AAAA-MM-GG/058091_HHMMZ.json`, con l'ora di generazione in UTC nel nome: ogni
-   versione ha il suo file, e un file già salvato non viene mai modificato. Le cartelle di anno
-   e mese servono a tenere poche voci per cartella, perché GitHub nella pagina web ne mostra
-   al massimo 1.000;
+   `AAAA/AAAA-MM/AAAA-MM-GG/058091_AAAA-MM-GG_HHMMZ_vN.json`, con l'ora di generazione in UTC e
+   il numero della versione del giorno nel nome: ogni versione ha il suo file, e un file già
+   salvato non viene mai modificato. Anno, mese e giorno hanno il nome completo, così in ordine
+   alfabetico i file si ordinano per mese, poi per giorno e per ora. Le cartelle di anno e mese
+   servono a tenere poche voci per cartella, perché GitHub nella pagina web ne mostra al
+   massimo 1.000;
 5. se la versione c'è già, non fa niente.
 
     python scarica_snapshot.py [--root CARTELLA] [--attempts N] [--pause SECONDI]
@@ -71,10 +73,13 @@ def read_generated_at(text):
 
 
 def save_snapshot(root, data):
-    """Salva `data` in `root/AAAA/MM/AAAA-MM-GG/058091_HHMMZ.json`, se quella versione non c'è già.
+    """Salva `data` in `root/AAAA/AAAA-MM/AAAA-MM-GG/058091_AAAA-MM-GG_HHMMZ_vN.json`.
 
-    Restituisce (generato, impianti, salvato): l'istante di generazione (UTC), il numero di
-    impianti e se il file è stato salvato (True) o c'era già (False).
+    Il nome ordina i file per giorno e ora; `vN` è il numero d'ordine della versione nel
+    giorno (v1, v2...). Se la versione c'è già (stessa ora di generazione), non salva niente.
+
+    Restituisce (generato, impianti, nome, salvato): l'istante di generazione (UTC), il numero
+    di impianti, il nome del file e se è stato salvato (True) o c'era già (False).
     """
     snapshot = json.loads(data)
 
@@ -83,19 +88,24 @@ def save_snapshot(root, data):
 
     generated = read_generated_at(data.decode("utf-8"))
     day = generated.date().isoformat()
-    name = f"{FILE_STEM}_{generated:%H%M}Z.json"
-    file = Path(root) / day[:4] / day[5:7] / day / name
+    folder = Path(root) / day[:4] / day[:7] / day
+    prefix = f"{FILE_STEM}_{day}_{generated:%H%M}Z_v"
     stations = len(snapshot["punti"])
 
-    if file.exists():
-        return generated, stations, False
+    #* Stessa ora di generazione: la versione c'è già
+    existing = sorted(folder.glob(f"{prefix}*.json"))
 
-    file.parent.mkdir(parents=True, exist_ok=True)
+    if existing:
+        return generated, stations, existing[0].name, False
+
+    number = len(list(folder.glob(f"{FILE_STEM}_{day}_*.json"))) + 1
+    file = folder / f"{prefix}{number}.json"
+    folder.mkdir(parents=True, exist_ok=True)
     temporary = file.with_suffix(".tmp")
     temporary.write_bytes(data)
     temporary.replace(file)
 
-    return generated, stations, True
+    return generated, stations, file.name, True
 
 
 def main():
@@ -107,7 +117,7 @@ def main():
 
     try:
         data = download(URL, args.attempts, args.pause)
-        generated, stations, saved = save_snapshot(args.root, data)
+        generated, stations, name, saved = save_snapshot(args.root, data)
     except Exception as error:
         log(f"ERRORE: {type(error).__name__} | {error}")
         return 1
@@ -115,9 +125,9 @@ def main():
     version = f"{generated:%Y-%m-%d %H:%M} UTC"
 
     if saved:
-        log(f"scaricata la versione del {version}: {stations} impianti")
+        log(f"scaricata la versione del {version}: {stations} impianti, file {name}")
     else:
-        log(f"gia' scaricata la versione del {version}: nessuna azione")
+        log(f"gia' scaricata la versione del {version} ({name}): nessuna azione")
 
     return 0
 

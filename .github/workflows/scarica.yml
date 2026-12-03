@@ -3,10 +3,17 @@ name: Scarica snapshot
 # Il sito della fonte sostituisce il file più volte al giorno, a ore che non conosciamo con certezza
 # (finora alle 09:31 e alle 14:31 UTC circa). Lo script gira ogni ora e salva ogni versione nuova in un
 # file suo; se non trova niente di nuovo non fa niente.
+#
+# Si avvia in tre modi: ogni ora, a mano dalla scheda Actions, e a ogni modifica dello script o di questo file
+# (così una modifica si prova subito, senza aspettare l'ora).
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
+  push:
+    paths:
+      - scarica_snapshot.py
+      - .github/workflows/scarica.yml
 
 permissions:
   contents: write
@@ -32,10 +39,9 @@ jobs:
             echo "Niente di nuovo"
           else
             path=$(git diff --cached --name-only | head -1)
-            day=$(basename "$(dirname "$path")")
-            time=$(basename "$path" .json | sed -E 's/.*_([0-9]{2})([0-9]{2})Z/\1:\2/')
+            message=$(basename "$path" .json | sed -E 's/^058091_([0-9-]{10})_([0-9]{2})([0-9]{2})Z_(v[0-9]+)$/Snapshot \1 \2:\3 UTC (\4)/')
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Snapshot $day $time UTC"
+            git commit -m "$message"
             git push
           fi
