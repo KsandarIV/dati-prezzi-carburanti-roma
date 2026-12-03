@@ -44,7 +44,7 @@ Ogni impianto in `punti` ha: `id`, `name`, `brand` (bandiera), `tipo` (Stradale 
 | prima del 2026-11-12 e dal 2026-11-13 al 2026-11-23 | non raccolti |
 | 2026-12-01 | non scaricato in tempo e perso: la fonte tiene solo l'ultimo file |
 
-Fino al 30 novembre c'è una sola versione al giorno, quella delle 14:30 UTC circa, perché allora scaricavamo una volta sola, la sera. Il file del 12 novembre, delle 09:31 UTC, viene dal progetto di analisi e ha una formattazione diversa (indentata). Dal 2 dicembre salviamo tutte le versioni.
+Fino al 30 novembre c'è una sola versione al giorno, quella delle 14:30 UTC circa, perché allora scaricavamo una volta sola, la sera. Il file del 12 novembre, delle 09:31 UTC, viene dal progetto di analisi e ha una formattazione diversa (indentata). Dal 2 dicembre salviamo tutte le versioni, ma il 3 dicembre potrebbe mancare quella del mattino: il pc era spento e l'azione programmata non è partita.
 
 ## Come vengono raccolti
 
