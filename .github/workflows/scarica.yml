@@ -1,6 +1,6 @@
 name: Scarica snapshot
 
-# Il sito della fonte sostituisce il file più volte al giorno.defaults:
+# Il sito della fonte sostituisce il file più volte al giorno.
 # Lo script gira ogni ora e salva ogni versione nuova in un file suo; se non trova niente di nuovo non fa niente. 
 #
 # Si avvia in tre modi: ogni ora, a mano dalla scheda Actions, e a ogni modifica dello script o di questo file
