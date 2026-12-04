@@ -1,8 +1,7 @@
 name: Scarica snapshot
 
-# Il sito della fonte sostituisce il file più volte al giorno, a ore che non conosciamo con certezza
-# (finora alle 09:31 e alle 14:31 UTC circa). Lo script gira ogni ora e salva ogni versione nuova in un
-# file suo; se non trova niente di nuovo non fa niente.
+# Il sito della fonte sostituisce il file più volte al giorno.defaults:
+# Lo script gira ogni ora e salva ogni versione nuova in un file suo; se non trova niente di nuovo non fa niente. 
 #
 # Si avvia in tre modi: ogni ora, a mano dalla scheda Actions, e a ogni modifica dello script o di questo file
 # (così una modifica si prova subito, senza aspettare l'ora).
