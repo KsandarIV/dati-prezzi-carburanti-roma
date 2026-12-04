@@ -2,8 +2,7 @@
 
 Fonte: MIMIT, Osservatorio Prezzi Carburanti, comune di Roma (ISTAT 058091), nella versione
 pubblicata da cruscotto-italia.dati.gov.it. Il sito tiene solo l'ultimo file e lo sostituisce
-più volte al giorno: finora alle 09:31 e alle 14:31 UTC circa, e secondo il codice della fonte
-anche al mattino presto.
+più volte al giorno.
 
 Come funziona:
 1. scarica il file, riprovando se la rete o il sito non rispondono;
