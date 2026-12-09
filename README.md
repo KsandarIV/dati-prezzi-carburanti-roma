@@ -44,11 +44,13 @@ Ogni impianto in `punti` ha: `id`, `name`, `brand` (bandiera), `tipo` (Stradale 
 | prima del 2026-11-12 e dal 2026-11-13 al 2026-11-23 | non raccolti |
 | 2026-12-01 | non scaricato in tempo e perso: la fonte tiene solo l'ultimo file |
 
-Fino al 30 novembre c'è una sola versione al giorno, quella delle 14:30 UTC circa, perché allora scaricavamo una volta sola, la sera. Il file del 12 novembre, delle 09:31 UTC, viene dal progetto di analisi e ha una formattazione diversa (indentata). Dal 2 dicembre salviamo tutte le versioni, ma il 3 dicembre potrebbe mancare quella del mattino: il pc era spento e l'azione programmata non è partita.
+Fino al 30 novembre c'è una sola versione al giorno, quella delle 14:30 UTC circa, perché allora scaricavamo una volta sola, la sera. Il file del 12 novembre, delle 09:31 UTC, viene dal progetto di analisi e ha una formattazione diversa (indentata). Dal 2 dicembre salviamo tutte le versioni, ma il 3 dicembre manca quella del mattino: il pc era spento e l'azione programmata non è partita.
 
 ## Come vengono raccolti
 
-Il flusso di lavoro [`scarica.yml`](.github/workflows/scarica.yml) parte ogni ora ed esegue [`scarica_snapshot.py`](scarica_snapshot.py). Lo script scarica il file dalla fonte (riprovando se non risponde), controlla che contenga degli impianti, legge l'ora di generazione e lo salva se quella versione non c'è già. Quando salva qualcosa, il flusso fa un commit `Snapshot AAAA-MM-GG HH:MM UTC (vN)`. Si può lanciare anche a mano dalla scheda *Actions*.
+Il flusso di lavoro [`scarica.yml`](.github/workflows/scarica.yml) parte due volte al giorno, a metà giornata e a fine giornata, ed esegue [`scarica_snapshot.py`](scarica_snapshot.py). Lo script scarica il file dalla fonte (riprovando se non risponde), controlla che contenga degli impianti, legge l'ora di generazione e lo salva se quella versione non c'è già. Scrive anche un log dettagliato, con il confronto con la versione precedente e le anomalie. Quando salva qualcosa, il flusso fa un commit `Snapshot AAAA-MM-GG HH:MM UTC (vN)`. Si può lanciare anche a mano dalla scheda *Actions*.
+
+GitHub avvia i flussi programmati con ritardi anche di ore, quindi qualche versione può mancare. La raccolta di riferimento è quella fatta in locale, più frequente, e da lì si completa questo repository con gli stessi nomi e gli stessi byte.
 
 Per raccogliere i dati in locale basta lanciare lo script:
 

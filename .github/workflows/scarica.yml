@@ -1,13 +1,16 @@
 name: Scarica snapshot
 
-# Il sito della fonte sostituisce il file più volte al giorno.
-# Lo script gira ogni ora e salva ogni versione nuova in un file suo; se non trova niente di nuovo non fa niente. 
+# Il sito della fonte sostituisce il file più volte al giorno (alle 09:30 e alle 14:30 UTC circa).
+# Lo script gira due volte al giorno, a metà giornata e a fine giornata, e salva ogni versione nuova in un file suo;
+# se non trova niente di nuovo non fa niente. GitHub avvia i flussi programmati con ritardi anche di ore,
+# quindi la raccolta di riferimento è quella locale, che poi completa questo repository.
 #
-# Si avvia in tre modi: ogni ora, a mano dalla scheda Actions, e a ogni modifica dello script o di questo file
+# Si avvia in tre modi: due volte al giorno, a mano dalla scheda Actions, e a ogni modifica dello script o di questo file
 # (così una modifica si prova subito, senza aspettare l'ora).
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "17 11 * * *"
+    - cron: "43 21 * * *"
   workflow_dispatch:
   push:
     paths:
